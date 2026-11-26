@@ -43,8 +43,10 @@ def handle(db,x):
         if not d or x['ends']<=x['start']:return {'decision':'window_denied'}
         if uncertain(db,x['node']):return {'decision':'usage_uncertain'}
         samples=rows(db,"SELECT * FROM disk_samples WHERE node=? AND disk_uid=? AND generation=? AND status='trusted' AND at BETWEEN ? AND ? ORDER BY at",(d['node'],d['disk_uid'],d['generation'],x['start'],x['ends']))
+        disputed=one(db,"SELECT 1 FROM disk_samples WHERE node=? AND disk_uid=? AND generation=? AND status='disputed' AND at BETWEEN ? AND ?",(d['node'],d['disk_uid'],d['generation'],x['start'],x['ends']))
         free=free_bytes(db,d['node'])
-        if free>=d['threshold']:status='relieved';reason='space_sufficient'
+        if disputed:status='review';reason='disk_evidence_conflict'
+        elif free>=d['threshold']:status='relieved';reason='space_sufficient'
         elif len(samples)<2 or samples[-1]['at']-samples[0]['at']<d['min_duration']:
             status='transient';reason='duration_unproven'
         elif any(s['free']>=d['threshold'] for s in samples):status='transient';reason='interrupted_low_window'

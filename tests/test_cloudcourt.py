@@ -47,6 +47,11 @@ class CloudCourtTests(unittest.TestCase):
         self.feed(12)
         self.assertEqual(run(self.db,'pressure',{'event_id':'early-window','op':'pressure-evaluate','id':'early-window','node':'n','start':10,'ends':15})['decision'],'transient')
         self.assertEqual(run(self.db,'eviction',{'event_id':'premature-plan','op':'eviction-plan','id':'premature-plan','node':'n','window':'early-window','at':16})['decision'],'plan_denied')
+    def test_disputed_disk_evidence_interrupts_pressure_window(self):
+        self.feed(12)
+        self.assertEqual(run(self.db,'pressure',{'event_id':'bad-disk-middle','op':'disk-sample','id':'bad-disk-middle','node':'n','disk_uid':'disk-1','generation':1,'at':15,'free':999})['decision'],'sample_disputed')
+        self.assertEqual(run(self.db,'pressure',EVENTS[12]['input'])['decision'],'sample_trusted')
+        self.assertEqual(run(self.db,'pressure',{'event_id':'bad-window','op':'pressure-evaluate','id':'bad-window','node':'n','start':10,'ends':20})['decision'],'review')
     def test_reclaim_waits_for_matching_disk_evidence(self):
         self.feed(15)
         self.assertEqual(one(self.db,"SELECT status FROM reclaim_receipts WHERE id='reclaim'")['status'],'pending')
@@ -76,6 +81,10 @@ class CloudCourtTests(unittest.TestCase):
         self.assertEqual(run(self.db,'pressure',{'event_id':'more-disk','op':'disk-sample','id':'more-disk','node':'n','disk_uid':'disk-1','generation':1,'at':43,'free':20})['decision'],'sample_trusted')
         self.assertEqual(run(self.db,'eviction',{'event_id':'no-longer-needed','op':'eviction-execute','id':'no-longer-needed','plan':'plan','volume':'v2','receipt':'late','at':44})['decision'],'pressure_stale')
         self.assertEqual(one(self.db,'SELECT COUNT(*) n FROM loss_cases')['n'],0)
+    def test_new_disk_sample_requires_new_pressure_window(self):
+        self.feed(20)
+        self.assertEqual(run(self.db,'pressure',{'event_id':'new-disk-sample','op':'disk-sample','id':'new-disk-sample','node':'n','disk_uid':'disk-1','generation':1,'at':43,'free':999})['decision'],'sample_disputed')
+        self.assertEqual(run(self.db,'eviction',{'event_id':'after-dispute','op':'eviction-execute','id':'after-dispute','plan':'plan','volume':'v2','receipt':'late','at':44})['decision'],'pressure_stale')
     def test_six_fixtures_and_event_replay(self):
         for command in ('volume','pressure','eviction'):
             for kind in ('normal','failure'):

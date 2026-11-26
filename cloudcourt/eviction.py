@@ -25,6 +25,8 @@ def handle(db,x):
             return {'decision':'plan_denied'}
         latest=one(db,'SELECT id FROM pressure_windows WHERE node=? ORDER BY rowid DESC LIMIT 1',(x['node'],))
         if latest['id']!=w['id']:return {'decision':'window_superseded'}
+        disk_sample=one(db,'SELECT MAX(at) at FROM disk_samples WHERE node=?',(x['node'],))
+        if disk_sample['at'] is not None and disk_sample['at']>w['ends']:return {'decision':'window_superseded'}
         if uncertain(db,x['node']):return {'decision':'usage_uncertain'}
         free=free_bytes(db,x['node']);required=d['threshold']-free
         if required<=0:return {'decision':'pressure_already_relieved'}
@@ -58,7 +60,8 @@ def handle(db,x):
         disk=one(db,'SELECT * FROM node_disks WHERE node=?',(p['node'],))
         window=one(db,'SELECT * FROM pressure_windows WHERE id=?',(p['window'],))
         latest=one(db,'SELECT id FROM pressure_windows WHERE node=? ORDER BY rowid DESC LIMIT 1',(p['node'],))
-        if not disk or not window or window['disk_uid']!=disk['disk_uid'] or window['status']!='pressure' or latest['id']!=window['id'] or free_bytes(db,p['node'])>=disk['threshold']:
+        disk_sample=one(db,'SELECT MAX(at) at FROM disk_samples WHERE node=?',(p['node'],))
+        if not disk or not window or window['disk_uid']!=disk['disk_uid'] or window['status']!='pressure' or latest['id']!=window['id'] or disk_sample['at'] is not None and disk_sample['at']>window['ends'] or free_bytes(db,p['node'])>=disk['threshold']:
             return {'decision':'pressure_stale'}
         if disk['threshold']-free_bytes(db,p['node'])>p['predicted']:
             return {'decision':'plan_insufficient'}

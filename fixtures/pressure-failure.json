@@ -1,0 +1,280 @@
+[
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "q1",
+      "op": "quota",
+      "tenant": "t1",
+      "bytes_limit": 30,
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "q2",
+      "op": "quota",
+      "tenant": "t2",
+      "bytes_limit": 30,
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "p1",
+      "op": "pod",
+      "id": "p1",
+      "uid": "u1",
+      "tenant": "t1",
+      "node": "n",
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "p2",
+      "op": "pod",
+      "id": "p2",
+      "uid": "u2",
+      "tenant": "t2",
+      "node": "n",
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v1",
+      "op": "mount",
+      "id": "v1",
+      "pod": "p1",
+      "pod_uid": "u1",
+      "tenant": "t1",
+      "bytes_limit": 20
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v2",
+      "op": "mount",
+      "id": "v2",
+      "pod": "p2",
+      "pod_uid": "u2",
+      "tenant": "t2",
+      "bytes_limit": 20
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v1-a",
+      "op": "sample",
+      "id": "v1-a",
+      "volume": "v1",
+      "pod_uid": "u1",
+      "source": "agent",
+      "at": 5,
+      "bytes": 20
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v1-b",
+      "op": "sample",
+      "id": "v1-b",
+      "volume": "v1",
+      "pod_uid": "u1",
+      "source": "scraper",
+      "at": 5,
+      "bytes": 20
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v2-a",
+      "op": "sample",
+      "id": "v2-a",
+      "volume": "v2",
+      "pod_uid": "u2",
+      "source": "agent",
+      "at": 5,
+      "bytes": 15
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "v2-b",
+      "op": "sample",
+      "id": "v2-b",
+      "volume": "v2",
+      "pod_uid": "u2",
+      "source": "scraper",
+      "at": 5,
+      "bytes": 15
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "disk",
+      "op": "disk",
+      "node": "n",
+      "disk_uid": "disk-1",
+      "generation": 1,
+      "capacity": 100,
+      "base_used": 60,
+      "threshold": 20,
+      "min_duration": 10
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "ds1",
+      "op": "disk-sample",
+      "id": "ds1",
+      "node": "n",
+      "disk_uid": "disk-1",
+      "generation": 1,
+      "at": 10,
+      "free": 5
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "ds2",
+      "op": "disk-sample",
+      "id": "ds2",
+      "node": "n",
+      "disk_uid": "disk-1",
+      "generation": 1,
+      "at": 20,
+      "free": 5
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "w1",
+      "op": "pressure-evaluate",
+      "id": "w1",
+      "node": "n",
+      "start": 10,
+      "ends": 20
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "reclaim",
+      "op": "reclaim",
+      "id": "reclaim",
+      "node": "n",
+      "volume": "v1",
+      "bytes": 5,
+      "at": 25,
+      "receipt": "cleaner-ack-1"
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "ds3",
+      "op": "disk-sample",
+      "id": "ds3",
+      "node": "n",
+      "disk_uid": "disk-1",
+      "generation": 1,
+      "at": 30,
+      "free": 10
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "ds4",
+      "op": "disk-sample",
+      "id": "ds4",
+      "node": "n",
+      "disk_uid": "disk-1",
+      "generation": 1,
+      "at": 40,
+      "free": 10
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "w2",
+      "op": "pressure-evaluate",
+      "id": "w2",
+      "node": "n",
+      "start": 30,
+      "ends": 40
+    }
+  },
+  {
+    "command": "eviction",
+    "input": {
+      "event_id": "g1",
+      "op": "guarantee",
+      "id": "g1",
+      "tenant": "t1",
+      "node": "n",
+      "start": 0,
+      "expires": 100,
+      "bytes": 20
+    }
+  },
+  {
+    "command": "eviction",
+    "input": {
+      "event_id": "plan",
+      "op": "eviction-plan",
+      "id": "plan",
+      "node": "n",
+      "window": "w2",
+      "at": 41
+    }
+  },
+  {
+    "command": "eviction",
+    "input": {
+      "event_id": "execute",
+      "op": "eviction-execute",
+      "id": "loss",
+      "plan": "plan",
+      "volume": "v2",
+      "receipt": "kubelet-delete-u2",
+      "at": 42
+    }
+  },
+  {
+    "command": "eviction",
+    "input": {
+      "event_id": "review",
+      "op": "eviction-review",
+      "plan": "plan"
+    }
+  },
+  {
+    "command": "pressure",
+    "input": {
+      "event_id": "old-disk",
+      "op": "disk-sample",
+      "id": "old-disk",
+      "node": "n",
+      "disk_uid": "disk-old",
+      "generation": 0,
+      "at": 50,
+      "free": 1
+    }
+  }
+]

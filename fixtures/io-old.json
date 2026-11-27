@@ -1,0 +1,144 @@
+[
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "g-0",
+      "op": "quota",
+      "tenant": "t1",
+      "bytes_limit": 20,
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "g-1",
+      "op": "pod",
+      "id": "p",
+      "uid": "p1",
+      "tenant": "t1",
+      "node": "r1",
+      "generation": 1
+    }
+  },
+  {
+    "command": "volume",
+    "input": {
+      "event_id": "g-2",
+      "op": "mount",
+      "id": "v",
+      "pod": "p",
+      "pod_uid": "p1",
+      "tenant": "t1",
+      "bytes_limit": 12
+    }
+  },
+  {
+    "command": "eviction",
+    "input": {
+      "event_id": "g-3",
+      "op": "guarantee",
+      "id": "g",
+      "tenant": "t1",
+      "node": "r1",
+      "start": 0,
+      "expires": 40,
+      "bytes": 12
+    }
+  },
+  {
+    "command": "io",
+    "input": {
+      "op": "io-play",
+      "event_id": "play-old",
+      "ticket": "old",
+      "volume": "v",
+      "pod_uid": "p1",
+      "start": 20,
+      "case": {
+        "board": {
+          "head": 0,
+          "tracks": {
+            "a": 0,
+            "b": 1
+          },
+          "initial": {
+            "a": 3,
+            "b": 5
+          },
+          "flush_tickets": 2,
+          "flush_ticks": 2,
+          "buffer_slots": 2
+        },
+        "requests": {
+          "wa1": {
+            "op": "write",
+            "sector": "a",
+            "release": 0,
+            "value": 11
+          },
+          "wb1": {
+            "op": "write",
+            "sector": "b",
+            "release": 0,
+            "value": 51
+          },
+          "wa2": {
+            "op": "write",
+            "sector": "a",
+            "release": 9,
+            "value": 111,
+            "after": "wa1"
+          },
+          "qa": {
+            "op": "read",
+            "sector": "a",
+            "release": 0
+          },
+          "qb": {
+            "op": "read",
+            "sector": "b",
+            "release": 0,
+            "after": "qa"
+          }
+        }
+      },
+      "contract": {
+        "reads": {
+          "qa": {
+            "source": "wa1",
+            "due": 9
+          },
+          "qb": {
+            "source": "boot",
+            "due": 9
+          }
+        },
+        "durable": {
+          "wa1": 13,
+          "wb1": 13,
+          "wa2": 13
+        }
+      },
+      "tape": [
+        "wa1",
+        "flush",
+        "qa",
+        "qb",
+        "wb1",
+        9,
+        "wa2",
+        "flush"
+      ]
+    }
+  },
+  {
+    "command": "io",
+    "input": {
+      "op": "io-read",
+      "event_id": "read-old",
+      "ticket": "old",
+      "pod_uid": "p1"
+    }
+  }
+]

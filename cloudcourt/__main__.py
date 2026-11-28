@@ -26,7 +26,22 @@ def main():
             elif a.input: commands=[json.loads(a.input)]
             else:p.error('provide --fixture or --input')
             if a.op:
-                for x in commands:x['op']=a.op
+                normalized=[]
+                for x in commands:
+                    if 'command' in x:
+                        x=dict(x);x['input']=dict(x['input'],op=a.op)
+                    else:
+                        x=dict(x,op=a.op)
+                    normalized.append(x)
+                commands=normalized
+            for x in commands:
+                payload=x.get('input',x)
+                if a.command!='io' or not isinstance(payload,dict) or 'case' not in payload:
+                    continue
+                if payload.get('op') not in ('io-play','io-plan','io-read'):
+                    p.error("io command needs op io-play, io-plan or io-read")
+                if payload.get('op')=='io-plan':
+                    payload.pop('tape',None)
             result=[run(db,x['command'],x['input']) if 'command' in x else run(db,a.command,x) for x in commands]
         db.close()
     print(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True))

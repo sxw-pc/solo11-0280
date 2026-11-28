@@ -28,3 +28,7 @@ python -m cloudcourt eviction --db eviction-failure.sqlite --fixture fixtures/ev
 每份 fixture 内含建立前置状态所需的跨子系统命令，可以从空数据库单独运行。`volume` 保存 Pod UID、租户配额、卷承诺和独立采样；`pressure` 结合已确认用量、磁盘代际、持续低水位和实际回收回执；`eviction` 根据当前压力及租户保障选择卷，只有执行回执才释放卷并形成损失责任。
 
 `python -m cloudcourt report --db demo.sqlite` 查看事件和裁决。所有时间均为 fixture 中的逻辑时刻，决策使用已持久化的对象身份与代际。
+
+## 应用临时工作区的层合成
+
+`workspace` 可把同一当前卷的应用工作区输入合成为可读的离线视图。人工输入整个层序，层内原始编辑顺序不变。目录隐藏会移除更低层的整棵对应子树。`workspace read` 冷查真实物化字节。运行 `python -B -m cloudcourt.workspace_probe` 复现两种授权视图、不可兑现的稀疏拼贴及卷换代。

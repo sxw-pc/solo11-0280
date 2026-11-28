@@ -1,0 +1,24 @@
+{
+  "base": [
+    {"op": "put", "path": "/cfg/limits", "body": "old"},
+    {"op": "put", "path": "/work/keep", "body": "keep"},
+    {"op": "put", "path": "/tmp/dirty", "body": "old"}
+  ],
+  "layers": {
+    "A": [
+      {"op": "hide", "path": "/scratch"},
+      {"op": "put", "path": "/cfg/limits", "body": "7"},
+      {"op": "hide", "path": "/tmp"}
+    ],
+    "B": [
+      {"op": "hide", "path": "/cfg"},
+      {"op": "put", "path": "/scratch/report", "body": "ready"}
+    ]
+  },
+  "policies": {
+    "operator": {"required": {"/work/keep": "keep", "/tmp/dirty": null},
+                 "preferred": [["/cfg/limits", "7"], ["/scratch/report", "ready"]]},
+    "auditor": {"required": {"/work/keep": "keep", "/tmp/dirty": null},
+                "preferred": [["/scratch/report", "ready"], ["/cfg/limits", "7"]]}
+  }
+}

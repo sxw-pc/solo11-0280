@@ -31,4 +31,10 @@ python -m cloudcourt eviction --db eviction-failure.sqlite --fixture fixtures/ev
 
 ## 应用临时工作区的层合成
 
-`workspace` 可把同一当前卷的应用工作区输入合成为可读的离线视图。人工输入整个层序，层内原始编辑顺序不变。目录隐藏会移除更低层的整棵对应子树。`workspace read` 冷查真实物化字节。运行 `python -B -m cloudcourt.workspace_probe` 复现两种授权视图、不可兑现的稀疏拼贴及卷换代。
+`workspace` 可把同一当前卷的应用工作区输入合成为可读的离线视图。人工输入整个层序，层内原始编辑顺序不变。目录隐藏会移除更低层的整棵对应子树。`workspace read` 冷查真实物化字节。`op=auto` 会自动从基底、各层有序编辑与授权策略中选择一个唯一全序：先满足必留内容与必缺路径，再最大化实际可读的备选件数和授权者列出的逐项优先命中，同一命中集合取字典序最小的层 ID 序列。只有真实物化并读回核对过承诺字节与缺失路径后才在同一事务内持久发布，失败不留下部分视图。
+
+```bash
+python -B -m cloudcourt.workspace_probe
+```
+
+复现两种授权视图、不可兑现的稀疏拼贴、三层文件/目录互换重建及卷换代。
